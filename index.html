@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RABINDRA - Big Loader & Zero Lag</title>
+    <style>
+        /* Basic reset for performance */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #050505;
+            font-family: 'Arial Black', Impact, sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* =========================================
+           BIG NEON LOADING SCREEN (GPU ACCELERATED)
+           ========================================= */
+        .loader-wrapper {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background-color: #050505;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            animation: hideLoader 0.5s ease 2.2s forwards;
+            will-change: opacity, visibility;
+        }
+
+        .loading-text {
+            color: #ccffcc;
+            font-size: 6vw; /* Text size onek boro kora hoyeche */
+            letter-spacing: 15px;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            -webkit-text-stroke: 2px #00ff00;
+            text-shadow: 0 0 25px #00ff00;
+        }
+
+        .progress-bar-container {
+            width: 70vw; /* Bar er chawra (width) barano hoyeche */
+            height: 30px; /* Bar er mota (height) barano hoyeche */
+            border: 4px solid #00ff00;
+            border-radius: 20px;
+            padding: 4px;
+            box-shadow: 0 0 20px #00ff00, inset 0 0 10px #00ff00;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #00ff00;
+            border-radius: 10px;
+            box-shadow: 0 0 20px #00ff00;
+            transform-origin: left;
+            transform: scaleX(0);
+            will-change: transform;
+            animation: fillBar 2s linear forwards;
+        }
+
+        .percentage {
+            margin-top: 20px;
+            color: #00ff00;
+            font-size: 4vw; /* Percentage size barano hoyeche */
+            text-shadow: 0 0 15px #00ff00;
+        }
+
+        @keyframes fillBar {
+            100% { transform: scaleX(1); }
+        }
+
+        @keyframes hideLoader {
+            100% { opacity: 0; visibility: hidden; }
+        }
+
+        /* =========================================
+           GPU ACCELERATED BACKGROUND LIGHTS
+           ========================================= */
+        .bg-light {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: -1;
+            will-change: transform, opacity;
+            backface-visibility: hidden; 
+        }
+
+        .light-red {
+            width: 50vw; height: 50vw;
+            background: radial-gradient(circle, rgba(200, 0, 0, 0.2) 0%, transparent 60%);
+            top: 0; left: 0;
+            animation: pulseLight 6s infinite alternate ease-in-out;
+        }
+
+        .light-blue {
+            width: 60vw; height: 60vw;
+            background: radial-gradient(circle, rgba(0, 50, 200, 0.2) 0%, transparent 60%);
+            bottom: 0; right: 0;
+            animation: pulseLight 8s infinite alternate-reverse ease-in-out;
+        }
+
+        @keyframes pulseLight {
+            0% { transform: translate3d(-10vw, -10vh, 0) scale(1); opacity: 0.6; }
+            100% { transform: translate3d(5vw, 5vh, 0) scale(1.1); opacity: 1; }
+        }
+
+        /* =========================================
+           ZERO-LAG BYPASS MARQUEE
+           ========================================= */
+        .marquee-wrapper {
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            padding: 15px 0;
+            contain: strict; 
+            height: 10vh; 
+            align-items: center;
+        }
+
+        .bypass-text {
+            font-size: 4.5vw; 
+            color: #ccffcc; 
+            font-weight: 900; 
+            -webkit-text-stroke: 2px #00ff00; 
+            text-transform: uppercase;
+            letter-spacing: 15px;
+            white-space: nowrap;
+            will-change: transform;
+            backface-visibility: hidden;
+            text-shadow: 0 0 15px #00ff00; 
+        }
+
+        .move-left { animation: slideLeft 4.5s linear infinite; }
+        .move-right { animation: slideRight 4.5s linear infinite; }
+
+        @keyframes slideLeft {
+            0% { transform: translate3d(100vw, 0, 0); }
+            100% { transform: translate3d(-100%, 0, 0); }
+        }
+        @keyframes slideRight {
+            0% { transform: translate3d(-100%, 0, 0); }
+            100% { transform: translate3d(100vw, 0, 0); }
+        }
+
+        /* =========================================
+           STATIC 3D TEXT (Animation Removed)
+           ========================================= */
+        .container {
+            perspective: 800px;
+            margin: 20px 0;
+            contain: layout paint;
+        }
+
+        .glowing-3d-text {
+            position: relative;
+            font-size: 8vw;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            color: transparent;
+            /* Static tilt */
+            transform: rotateX(10deg) rotateY(-5deg);
+            transform-style: preserve-3d;
+            text-shadow:
+                1px 1px 0px #b30000, 
+                2px 2px 0px #800000,
+                0 0 20px rgba(255, 0, 0, 0.6); 
+        }
+
+        .glowing-3d-text::before {
+            content: attr(data-text);
+            position: absolute;
+            top: 0; left: 0; z-index: 2;
+            background: linear-gradient(90deg, #ff0000, #ff8800, #ff004c, #ff0000);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* =========================================
+           ZERO-LAG DANCER
+           ========================================= */
+        .dancer {
+            position: relative;
+            width: 80px;
+            height: 120px;
+            margin: 10px auto;
+            will-change: transform;
+            backface-visibility: hidden;
+            animation: bounceBody 0.4s ease-in-out infinite alternate;
+        }
+        
+        .head, .torso, .limb {
+            background: #00ffff;
+            position: absolute;
+            will-change: transform;
+            backface-visibility: hidden;
+        }
+
+        .head { width: 25px; height: 25px; border-radius: 50%; top: 0; left: 27px; }
+        .torso { width: 6px; height: 40px; top: 25px; left: 36px; border-radius: 3px; }
+        .limb { width: 6px; transform-origin: top center; border-radius: 3px; left: 36px; }
+
+        .arm { top: 30px; height: 35px; }
+        .arm.left { animation: danceArmLeft 0.4s ease-in-out infinite alternate; }
+        .arm.right { animation: danceArmRight 0.4s ease-in-out infinite alternate; }
+
+        .leg { top: 60px; height: 40px; }
+        .leg.left { animation: danceLegLeft 0.4s ease-in-out infinite alternate; }
+        .leg.right { animation: danceLegRight 0.4s ease-in-out infinite alternate; }
+
+        @keyframes bounceBody { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(0, -15px, 0); } }
+        @keyframes danceArmLeft { 0% { transform: rotate(-20deg) translateZ(0); } 100% { transform: rotate(-120deg) translateZ(0); } }
+        @keyframes danceArmRight { 0% { transform: rotate(120deg) translateZ(0); } 100% { transform: rotate(20deg) translateZ(0); } }
+        @keyframes danceLegLeft { 0% { transform: rotate(-10deg) translateZ(0); } 100% { transform: rotate(-50deg) translateZ(0); } }
+        @keyframes danceLegRight { 0% { transform: rotate(50deg) translateZ(0); } 100% { transform: rotate(10deg) translateZ(0); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="loader-wrapper" id="loader">
+        <div class="loading-text">LOADING...</div>
+        <div class="progress-bar-container">
+            <div class="progress-fill"></div>
+        </div>
+        <div class="percentage" id="percent-text">0%</div>
+    </div>
+
+    <div class="bg-light light-red"></div>
+    <div class="bg-light light-blue"></div>
+
+    <div class="marquee-wrapper">
+        <div class="bypass-text move-left">BYPASS</div>
+    </div>
+
+    <div class="container">
+        <h1 class="glowing-3d-text" data-text="RABINDRA">RABINDRA</h1>
+    </div>
+
+    <div class="dancer">
+        <div class="head"></div>
+        <div class="torso"></div>
+        <div class="limb arm left"></div>
+        <div class="limb arm right"></div>
+        <div class="limb leg left"></div>
+        <div class="limb leg right"></div>
+    </div>
+
+    <div class="marquee-wrapper">
+        <div class="bypass-text move-right">BYPASS</div>
+    </div>
+
+    <script>
+        let percent = 0;
+        const percentText = document.getElementById('percent-text');
+        
+        const interval = setInterval(() => {
+            percent += 1;
+            percentText.innerText = percent + "%";
+            
+            if (percent >= 100) {
+                clearInterval(interval);
+            }
+        }, 20);
+    </script>
+
+</body>
+</html>
